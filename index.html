@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedición Saber: El Código de la Equidad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D visual effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        colombia: {
+                            yellow: '#FCD116',
+                            blue: '#003893',
+                            red: '#CE1126',
+                            emerald: '#10B981',
+                            amber: '#F59E0B'
+                        },
+                        cyber: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#06b6d4'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism effects */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Animated glowing gradients */
+        .glow-yellow {
+            box-shadow: 0 0 25px rgba(252, 209, 22, 0.35);
+        }
+        
+        .glow-blue {
+            box-shadow: 0 0 25px rgba(0, 56, 147, 0.45);
+        }
+
+        .glow-emerald {
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* AR Scanner Laser Animation */
+        @keyframes scanline {
+            0% { top: 0%; opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0.8; }
+        }
+        .scan-laser {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #10B981, #FCD116, #10B981, transparent);
+            box-shadow: 0 0 15px #10B981;
+            animation: scanline 2.5s infinite ease-in-out;
+        }
+
+        /* Card interactive hover effect */
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(252, 209, 22, 0.4);
+        }
+
+        /* Pulse animation for map nodes */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .pulse-node {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-100 selection:bg-colombia-yellow selection:text-slate-900">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- LOGO & BRAND -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-colombia-yellow via-colombia-blue to-colombia-red flex items-center justify-center shadow-lg font-outfit font-extrabold text-slate-900 text-xl">
+                    ES
+                </div>
+                <div>
+                    <h1 class="font-outfit font-extrabold text-lg sm:text-xl tracking-tight text-white flex items-center gap-2">
+                        Expedición Saber
+                        <span class="text-xs bg-colombia-yellow/20 text-colombia-yellow border border-colombia-yellow/30 px-2 py-0.5 rounded-full font-sans font-semibold">Art. 67 Const. 1991</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">El Código de la Equidad • Plataforma Transmedia</p>
+                </div>
+            </div>
+
+            <!-- DASHBOARD STATS (Capital Cultural, Insignias, Nivel) -->
+            <div class="flex items-center space-x-3 sm:space-x-6 text-sm">
+                <!-- Capital Cultural -->
+                <div class="flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-amber-500/30">
+                    <i class="fa-solid fa-gem text-amber-400 text-base"></i>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Capital Cultural</div>
+                        <div id="stat-capital" class="font-extrabold text-amber-400 text-sm">350 PTS</div>
+                    </div>
+                </div>
+
+                <!-- Territorios Liberados -->
+                <div class="flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-emerald-500/30">
+                    <i class="fa-solid fa-map-location-dot text-emerald-400 text-base"></i>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Luz de Equidad</div>
+                        <div id="stat-liberated" class="font-extrabold text-emerald-400 text-sm">1 / 5 Regiones</div>
+                    </div>
+                </div>
+
+                <!-- Poder Constitucional -->
+                <div class="hidden md:flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-blue-500/30">
+                    <i class="fa-solid fa-scale-balanced text-blue-400 text-base"></i>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Nivel Legal</div>
+                        <div id="stat-level" class="font-extrabold text-blue-400 text-sm">Explorador Jr.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- NAVIGATION TABS FOR MOBILE & DESKTOP (Juego, Podcast, Murales AR, Glosario) -->
+        <div class="lg:col-span-12 flex items-center justify-between bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 overflow-x-auto">
+            <div class="flex space-x-2 min-w-max">
+                <button onclick="switchTab('game')" id="tab-btn-game" class="nav-tab active bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold px-4 py-2 rounded-xl text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 1. El Juego (Mapa RPG)
+                </button>
+                <button onclick="switchTab('podcast')" id="tab-btn-podcast" class="nav-tab bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-podcast text-amber-400"></i> 2. Podcast: Crónicas del Aula
+                </button>
+                <button onclick="switchTab('ar')" id="tab-btn-ar" class="nav-tab bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-camera-retro text-emerald-400"></i> 3. Escáner Murales AR
+                </button>
+                <button onclick="switchTab('cards')" id="tab-btn-cards" class="nav-tab bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-bookmark text-colombia-yellow"></i> Mazo Jurídico (3D)
+                </button>
+            </div>
+            <div class="hidden sm:block text-xs text-slate-400 pr-2">
+                <i class="fa-solid fa-circle-info mr-1 text-slate-500"></i> Constitución Política de Colombia 1991
+            </div>
+        </div>
+
+        <!-- ================= SECTION 1: MAPA RPG / RESOLUCIÓN DE CONFLICTOS ================= -->
+        <section id="section-game" class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- REGION SELECTOR PANEL (LEFT / INTEGRATED NAVIGATION) -->
+            <div class="lg:col-span-5 glass-panel rounded-3xl p-5 relative overflow-hidden flex flex-col justify-between border border-slate-700/60 shadow-2xl">
+                
+                <!-- Background Canvas 3D Effects -->
+                <div id="canvas-container" class="absolute inset-0 z-0 opacity-30 pointer-events-none"></div>
+
+                <!-- Header info inside region selector -->
+                <div class="relative z-10 mb-4">
+                    <span class="text-xs uppercase tracking-widest font-extrabold text-amber-400 bg-amber-950/60 border border-amber-500/30 px-3 py-1 rounded-full">
+                        Exploración Territorial
+                    </span>
+                    <h2 class="text-xl font-extrabold font-outfit mt-2 text-white">Regiones de Colombia</h2>
+                    <p class="text-xs text-slate-300">Haz clic en una región para cargar su conflicto e interactuar directamente.</p>
+                </div>
+
+                <!-- MAP/REGION SELECTION GRID INLINE -->
+                <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-auto max-h-[380px] overflow-y-auto pr-1">
+                    
+                    <!-- Región Caribe -->
+                    <button onclick="selectRegion('caribe')" id="region-btn-caribe" class="region-nav-btn text-left p-3 rounded-2xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800 transition flex items-center justify-between group">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-water"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-cyan-300">Región Caribe</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-1">Infraestructura escolar</div>
+                            </div>
+                        </div>
+                        <span id="badge-caribe" class="text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">Resuelto</span>
+                    </button>
+
+                    <!-- Región Pacífica -->
+                    <button onclick="selectRegion('pacifica')" id="region-btn-pacifica" class="region-nav-btn text-left p-3 rounded-2xl border border-amber-500/50 bg-amber-500/10 hover:bg-slate-800 transition flex items-center justify-between group">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-tree"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-amber-300">Región Pacífica</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-1">Exclusión étnica</div>
+                            </div>
+                        </div>
+                        <span id="badge-pacifica" class="text-[9px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold pulse-node">Activo</span>
+                    </button>
+
+                    <!-- Región Andina -->
+                    <button onclick="selectRegion('andina')" id="region-btn-andina" class="region-nav-btn text-left p-3 rounded-2xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800 transition flex items-center justify-between group">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-mountain"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-indigo-300">Región Andina</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-1">Docentes faltantes</div>
+                            </div>
+                        </div>
+                        <span id="badge-andina" class="text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold">Pendiente</span>
+                    </button>
+
+                    <!-- Región Orinoquía -->
+                    <button onclick="selectRegion('orinoquia')" id="region-btn-orinoquia" class="region-nav-btn text-left p-3 rounded-2xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800 transition flex items-center justify-between group">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-sun"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-emerald-300">Región Orinoquía</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-1">Transporte rural</div>
+                            </div>
+                        </div>
+                        <span id="badge-orinoquia" class="text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold">Pendiente</span>
+                    </button>
+
+                    <!-- Región Amazónica -->
+                    <button onclick="selectRegion('amazonica')" id="region-btn-amazonica" class="region-nav-btn text-left p-3 rounded-2xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800 transition flex items-center justify-between group">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-500 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-emerald-400">Región Amazónica</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-1">Alimentación (PAE)</div>
+                            </div>
+                        </div>
+                        <span id="badge-amazonica" class="text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold">Pendiente</span>
+                    </button>
+
+                    <!-- Región Insular -->
+                    <button onclick="selectRegion('insular')" id="region-btn-insular" class="region-nav-btn text-left p-3 rounded-2xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800 transition flex items-center justify-between group">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-fish"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-blue-300">Región Insular</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-1">Cultura y Raizal</div>
+                            </div>
+                        </div>
+                        <span id="badge-insular" class="text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold">Pendiente</span>
+                    </button>
+                </div>
+
+                <!-- Footer Status overlay inside navigation panel -->
+                <div class="relative z-10 mt-4 flex items-center justify-between bg-slate-900/90 p-3 rounded-2xl border border-slate-800 text-xs">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                        <span class="text-slate-300">Explorando: <strong id="active-region-name" class="text-colombia-yellow">Región Pacífica</strong></span>
+                    </div>
+                    <span id="active-pts-value" class="font-bold text-amber-400 text-xs">+150 PTS</span>
+                </div>
+            </div>
+
+            <!-- INLINE CASE DETAILS AND LEGAL TOOLS RESOLUTION PANEL (RIGHT MAIN WORKSPACE) -->
+            <div class="lg:col-span-7 glass-panel rounded-3xl p-6 flex flex-col justify-between border border-slate-700/60 shadow-2xl relative">
+                
+                <div>
+                    <!-- Header Case Info -->
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                        <div class="flex items-center space-x-3">
+                            <span id="case-icon-bg" class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg">
+                                <i id="case-icon" class="fa-solid fa-scale-unbalanced-flip"></i>
+                            </span>
+                            <div>
+                                <h3 id="case-title" class="font-outfit font-extrabold text-base text-white">Conflicto N° 2: Exclusión por Identidad Étnica</h3>
+                                <p id="case-location" class="text-xs text-amber-400 font-semibold">Región Pacífica • Buenaventura, Valle</p>
+                            </div>
+                        </div>
+                        <span id="case-status-tag" class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full font-bold">
+                            En Dilema Legal
+                        </span>
+                    </div>
+
+                    <!-- Narrative Context & Case Description Inline -->
+                    <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 mb-5">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
+                            <span><i class="fa-solid fa-book-open-reader text-amber-400 mr-1.5"></i> Situación Ciudadana en el Territorio</span>
+                            <span id="right-violation-tag" class="text-cyan-400 font-semibold">Art. 67 Const.</span>
+                        </div>
+                        <p id="case-description" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-2">
+                            "A Mateo, un niño afrocolombiano de 10 años, la rectoría de una institución le niega la matrícula argumentando que 'no hay cupos' debido a su peinado tradicional (trenzas), alegando violación al manual de convivencia."
+                        </p>
+                        <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                            <span><i class="fa-solid fa-gavel text-amber-400 mr-1"></i> Vulneración detectada:</span>
+                            <span id="case-violation" class="font-semibold text-amber-300">Derecho a la Educación + Libre Desarrollo de la Personalidad</span>
+                        </div>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-colombia-yellow"></i>
+                        Aplica la herramienta legal correcta directamente para restaurar el derecho:
+                    </h4>
+
+                    <!-- Legal Tool Cards Options (Inline Selection) -->
+                    <div id="tools-options" class="space-y-3">
+                        
+                        <!-- Tool Option A -->
+                        <button onclick="applyTool('derecho_peticion')" class="w-full text-left p-3.5 rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-cyan-500/50 hover:bg-slate-800/80 transition flex items-start space-x-3 group">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-envelope-open-text"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xs text-slate-200 group-hover:text-cyan-300">A. Derecho de Petición (Art. 23)</div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Solicitar respuesta formal escrita a la entidad en un plazo de 15 días hábiles.</p>
+                            </div>
+                        </button>
+
+                        <!-- Tool Option B -->
+                        <button onclick="applyTool('tutela')" class="w-full text-left p-3.5 rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-amber-500/50 hover:bg-slate-800/80 transition flex items-start space-x-3 group">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xs text-slate-200 group-hover:text-amber-300">B. Acción de Tutela (Art. 86)</div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Mecanismo constitucional preferente para la protección inmediata ante afectación de derechos fundamentales.</p>
+                            </div>
+                        </button>
+
+                        <!-- Tool Option C -->
+                        <button onclick="applyTool('accion_cumplimiento')" class="w-full text-left p-3.5 rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-indigo-500/50 hover:bg-slate-800/80 transition flex items-start space-x-3 group">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-file-signature"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xs text-slate-200 group-hover:text-indigo-300">C. Acción de Cumplimiento (Art. 87)</div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Recurso para exigir el acatamiento de una ley o acto administrativo específico omitido.</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback Box Modal (Integrated Inline) -->
+                <div id="feedback-box" class="hidden mt-4 p-4 rounded-2xl border bg-slate-900/95 text-xs animate-fade-in shadow-xl">
+                    <div class="flex items-center space-x-2 font-bold mb-1" id="feedback-title">
+                        <!-- Dynamic content -->
+                    </div>
+                    <p id="feedback-text" class="text-slate-300 leading-relaxed mt-1"></p>
+                    <div id="feedback-action" class="mt-3 text-right">
+                        <!-- Dynamic button -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: PODCAST TRANSMEDIA ================= -->
+        <section id="section-podcast" class="lg:col-span-12 hidden grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- PODCAST PLAYER & EPISODES -->
+            <div class="lg:col-span-7 glass-panel rounded-3xl p-6 border border-slate-700/60 shadow-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-red-500 flex items-center justify-center text-white text-xl font-bold shadow-lg">
+                                <i class="fa-solid fa-radio"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-outfit font-extrabold text-lg text-white">Crónicas del Aula Invisible</h3>
+                                <p class="text-xs text-amber-400">Docuficción Sonora • Radio Nacional & Spotify</p>
+                            </div>
+                        </div>
+                        <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full border border-slate-700">6 Episodios</span>
+                    </div>
+
+                    <p class="text-xs text-slate-300 mb-6 leading-relaxed">
+                        Escucha historias reales ficcionalizadas de ciudadanos colombianos que transformaron sus escuelas comunitarias. Descubre la <strong>Palabra Clave</strong> al final de cada episodio e ingrésala para ganar <em>Habilidades Jurídicas Avanzadas</em>.
+                    </p>
+
+                    <!-- EPISODES LIST -->
+                    <div class="space-y-3">
+                        <!-- Ep 1 -->
+                        <div class="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <button onclick="playPodcast('Ep 1: Las Trenzas de Mateo', 'PACIFICO-LIBRE')" class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center font-bold hover:scale-105 transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <div>
+                                    <h4 class="font-bold text-xs text-white">Ep 1: Las Trenzas de Mateo</h4>
+                                    <p class="text-[11px] text-slate-400">Buenaventura • Clave oculta sobre Tutela y Etnia</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-amber-400 font-mono font-bold">14:20 min</span>
+                        </div>
+
+                        <!-- Ep 2 -->
+                        <div class="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/60 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <button onclick="playPodcast('Ep 2: El Pupitre del Río', 'AULA-CARIBE')" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold hover:bg-slate-700 transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <div>
+                                    <h4 class="font-bold text-xs text-white">Ep 2: El Pupitre del Río</h4>
+                                    <p class="text-[11px] text-slate-400">La Guajira • Clave sobre Infraestructura</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-slate-400 font-mono">18:05 min</span>
+                        </div>
+
+                        <!-- Ep 3 -->
+                        <div class="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/60 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <button onclick="playPodcast('Ep 3: La Profesora que no Llegó', 'CUMPLIMIENTO-ANDINA')" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold hover:bg-slate-700 transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <div>
+                                    <h4 class="font-bold text-xs text-white">Ep 3: La Profesora que no Llegó</h4>
+                                    <p class="text-[11px] text-slate-400">Boyacá • Clave sobre Acción de Cumplimiento</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-slate-400 font-mono">16:40 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulated Audio Player Bar -->
+                <div id="podcast-player-bar" class="mt-6 bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="now-playing-title" class="font-bold text-amber-400">Reproduciendo: Ep 1: Las Trenzas de Mateo</span>
+                        <span id="podcast-timer" class="text-slate-400 font-mono">03:45 / 14:20</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div class="bg-amber-400 h-full w-1/4 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CODE REDEMPTION & ADVANCED UNLOCKS -->
+            <div class="lg:col-span-5 glass-panel rounded-3xl p-6 border border-slate-700/60 shadow-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center space-x-2 text-colombia-yellow font-bold text-sm mb-2">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Puente Transmedia: Canje de Códigos</span>
+                    </div>
+                    <h3 class="font-outfit font-extrabold text-xl text-white mb-2">Ingresa tu Palabra Clave</h3>
+                    <p class="text-xs text-slate-300 mb-6 leading-relaxed">
+                        Escucha el podcast para obtener las palabras secretas expresadas por los protagonistas de las crónicas.
+                    </p>
+
+                    <!-- CODE INPUT FORM -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Código Secreto del Podcast</label>
+                            <div class="flex space-x-2">
+                                <input type="text" id="podcast-code-input" placeholder="Ej: PACIFICO-LIBRE" class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm font-mono text-amber-400 uppercase focus:outline-none focus:border-amber-500 flex-1">
+                                <button onclick="redeemPodcastCode()" class="bg-gradient-to-r from-amber-500 to-amber-600 text-slate-900 font-extrabold px-5 py-3 rounded-xl text-sm hover:brightness-110 transition shadow-lg">
+                                    Canjear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- LIST OF UNLOCKED PODCAST SECRETS -->
+                        <div class="border-t border-slate-800 pt-4 mt-4">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Habilidades Desbloqueadas</h4>
+                            <div id="unlocked-podcast-skills" class="space-y-2">
+                                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-lock text-slate-600 mr-2"></i> Canjea un código para activar superpoderes legales</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
+                    <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>Pista Transmedia:</strong> En el Episodio 1, el testimonio de la madre de Mateo menciona el código <code class="bg-slate-900 px-1.5 py-0.5 rounded text-amber-400 font-mono">PACIFICO-LIBRE</code>.
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 3: ESCÁNER DE MURALES AR ================= -->
+        <section id="section-ar" class="lg:col-span-12 hidden grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- AR CAMERA SIMULATION -->
+            <div class="lg:col-span-7 glass-panel rounded-3xl p-6 border border-slate-700/60 shadow-2xl relative overflow-hidden flex flex-col justify-between min-h-[480px]">
+                
+                <!-- Simulated AR Viewport -->
+                <div class="relative w-full h-80 rounded-2xl bg-slate-950 overflow-hidden border-2 border-emerald-500/40 flex items-center justify-center">
+                    
+                    <!-- Mural Image Graphic -->
+                    <div id="ar-mural-graphic" class="absolute inset-0 bg-cover bg-center transition-all duration-700 filter brightness-90" style="background-image: url('https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80');">
+                        <!-- Overlay street art text -->
+                        <div class="absolute inset-0 bg-slate-950/40 flex items-center justify-center p-6 text-center">
+                            <div class="bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-emerald-500/50 max-w-sm">
+                                <span class="text-[10px] font-extrabold uppercase text-emerald-400 tracking-widest bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-500/30">Mural Urbano N° 4</span>
+                                <h3 class="font-outfit font-extrabold text-white text-lg mt-1">"Semillas del Conocimiento"</h3>
+                                <p class="text-xs text-slate-300 mt-1">Plaza de Bolívar • Bogotá D.C.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AR Scan Laser overlay line -->
+                    <div id="ar-laser" class="scan-laser"></div>
+
+                    <!-- AR Targeting Frame -->
+                    <div class="absolute inset-8 border-2 border-dashed border-emerald-400/60 rounded-2xl pointer-events-none flex items-center justify-center">
+                        <span class="text-xs font-mono text-emerald-400 bg-slate-900/80 px-3 py-1 rounded-full border border-emerald-500/40">
+                            <i class="fa-solid fa-expand animate-pulse mr-1"></i> Apunta al Mural
+                        </span>
+                    </div>
+                </div>
+
+                <!-- AR Scanner Controls -->
+                <div class="mt-4 flex items-center justify-between">
+                    <div>
+                        <h4 class="font-outfit font-bold text-sm text-white">Intervención Urbana AR</h4>
+                        <p class="text-xs text-slate-400">Escanea murales públicos en tu ciudad para desbloquear tutoriales territoriales.</p>
+                    </div>
+                    <button onclick="triggerARScan()" id="scan-btn" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-900 font-extrabold px-6 py-3 rounded-2xl text-sm hover:brightness-110 transition shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode"></i> Escanear Mural AR
+                    </button>
+                </div>
+            </div>
+
+            <!-- TUTORIAL GENERATOR & MEDALLA DE TERRITORIO -->
+            <div class="lg:col-span-5 glass-panel rounded-3xl p-6 border border-slate-700/60 shadow-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center space-x-2 text-emerald-400 font-bold text-sm mb-2">
+                        <i class="fa-solid fa-award"></i>
+                        <span>Aumento de Realidad & Guía Práctica</span>
+                    </div>
+                    <h3 class="font-outfit font-extrabold text-xl text-white mb-2">Redacta tu Derecho de Petición</h3>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        El mural escaneado ha liberado el tutorial interactivo en 3 pasos para redactar una petición formal a cualquier secretaría de educación.
+                    </p>
+
+                    <!-- STEP BY STEP TUTORIAL -->
+                    <div class="space-y-3">
+                        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-white">Encabezado y Autoridad</h5>
+                                <p class="text-[11px] text-slate-400">Dirigido a: Alcaldía / Secretaría de Educación Local / Rectoría.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-white">Hechos y Solicitud Claras</h5>
+                                <p class="text-[11px] text-slate-400">Describe la falta de cupo, infraestructura o docente con fechas exactas.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-white">Fundamento Art. 23 y Citas</h5>
+                                <p class="text-[11px] text-slate-400">Invoca el Art. 23 y Art. 67 de la Constitución Política de Colombia.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TERRITORY MEDAL STATUS -->
+                <div id="ar-badge-status" class="mt-6 p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-2xl font-bold">
+                        <i class="fa-solid fa-certificate"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white">Medalla de Territorio: Bogotá Centro</div>
+                        <div class="text-[11px] text-slate-400">Escanea el mural arriba para activar la medalla en tu perfil.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 4: MAZO JURÍDICO & CONSTITUCIÓN 1991 ================= -->
+        <section id="section-cards" class="lg:col-span-12 hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Card 1: Tutela -->
+            <div class="glass-panel p-5 rounded-3xl border border-amber-500/30 flex flex-col justify-between card-hover">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-950/80 px-2.5 py-0.5 rounded-full border border-amber-500/30">Art. 86</span>
+                        <i class="fa-solid fa-shield-halved text-amber-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-outfit font-extrabold text-base text-white">Acción de Tutela</h4>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        Mecanismo ágil para la protección inmediata de derechos fundamentales cuando resulten vulnerados por cualquier autoridad pública o particular.
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
+                    <span>Tiempo respuesta:</span>
+                    <strong class="text-amber-400">10 Días Hábiles</strong>
+                </div>
+            </div>
+
+            <!-- Card 2: Derecho de Petición -->
+            <div class="glass-panel p-5 rounded-3xl border border-cyan-500/30 flex flex-col justify-between card-hover">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-cyan-400 bg-cyan-950/80 px-2.5 py-0.5 rounded-full border border-cyan-500/30">Art. 23</span>
+                        <i class="fa-solid fa-envelope-open-text text-cyan-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-outfit font-extrabold text-base text-white">Derecho de Petición</h4>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        Derecho a presentar peticiones respetuosas a las autoridades por motivos de interés general o particular y a obtener pronta resolución.
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
+                    <span>Tiempo respuesta:</span>
+                    <strong class="text-cyan-400">15 Días Hábiles</strong>
+                </div>
+            </div>
+
+            <!-- Card 3: Acción de Cumplimiento -->
+            <div class="glass-panel p-5 rounded-3xl border border-indigo-500/30 flex flex-col justify-between card-hover">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-400 bg-indigo-950/80 px-2.5 py-0.5 rounded-full border border-indigo-500/30">Art. 87</span>
+                        <i class="fa-solid fa-file-contract text-indigo-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-outfit font-extrabold text-base text-white">Acción de Cumplimiento</h4>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        Permite a todo ciudadano acudir ante la autoridad judicial para hacer efectivo el cumplimiento de una ley o acto administrativo no ejecutado.
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
+                    <span>Eficacia:</span>
+                    <strong class="text-indigo-400">Exigibilidad Legal</strong>
+                </div>
+            </div>
+
+            <!-- Card 4: Artículo 67 Educación -->
+            <div class="glass-panel p-5 rounded-3xl border border-emerald-500/30 flex flex-col justify-between card-hover">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-500/30">Art. 67</span>
+                        <i class="fa-solid fa-graduation-cap text-emerald-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-outfit font-extrabold text-base text-white">Artículo 67 Constitucional</h4>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        "La educación es un derecho de la persona y un servicio público que tiene una función social; con ella se busca el acceso al conocimiento y a la ciencia."
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
+                    <span>Responsables:</span>
+                    <strong class="text-emerald-400">Estado, Sociedad y Familia</strong>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER INFO -->
+    <footer class="glass-panel border-t border-slate-800 mt-8 py-4 px-4 text-center text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>
+                <strong>Estrategia Transmedia "Expedición Saber"</strong> • Empoderamiento Ciudadano sobre la Constitución de 1991.
+            </div>
+            <div class="flex items-center space-x-4 text-slate-400">
+                <span><i class="fa-solid fa-gamepad mr-1"></i> RPG Móvil</span>
+                <span><i class="fa-solid fa-podcast mr-1"></i> Docuficción</span>
+                <span><i class="fa-solid fa-vr-cardboard mr-1"></i> Murales AR</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE GAME LOGIC & THREE.JS BACKGROUND -->
+    <script>
+        // State variables
+        let capitalCultural = 350;
+        let unlockedCodes = [];
+        let arScanned = false;
+        let currentRegionKey = 'pacifica';
+
+        // Regional Scenarios Database
+        const regionCases = {
+            pacifica: {
+                name: "Región Pacífica",
+                title: "Conflicto N° 2: Exclusión por Identidad Étnica",
+                location: "Buenaventura, Valle del Cauca",
+                description: '"A Mateo, un niño afrocolombiano de 10 años, la rectoría de una institución le niega la matrícula argumentando que \'no hay cupos\' debido a su peinado tradicional (trenzas), alegando violación al manual de convivencia."',
+                rightViolation: "Derecho a la Educación + Libre Desarrollo de la Personalidad",
+                correctTool: "tutela",
+                pts: 150,
+                icon: "fa-tree",
+                color: "amber",
+                liberated: false
+            },
+            caribe: {
+                name: "Región Caribe",
+                title: "Conflicto N° 1: Infraestructura en Riesgo",
+                location: "Uribia, La Guajira",
+                description: '"Una escuela rural carece de techos y agua potable. Los niños sufren deshidratación y las clases se suspenden reiteradamente por falta de infraestructura básica."',
+                rightViolation: "Educación en Condiciones Dignas + Vida e Integridad",
+                correctTool: "tutela",
+                pts: 100,
+                icon: "fa-water",
+                color: "cyan",
+                liberated: true
+            },
+            andina: {
+                name: "Región Andina",
+                title: "Conflicto N° 3: Ausencia de Planta Docente",
+                location: "Chiquinquirá, Boyacá",
+                description: '"Un colegio oficial lleva más de 8 meses sin profesor de matemáticas y ciencias por demoras en la asignación de plazas docentes por la Secretaría de Educación."',
+                rightViolation: "Calidad de la Educación + Continuidad del Servicio Público",
+                correctTool: "accion_cumplimiento",
+                pts: 200,
+                icon: "fa-mountain",
+                color: "indigo",
+                liberated: false
+            },
+            orinoquia: {
+                name: "Región Orinoquía",
+                title: "Conflicto N° 4: Transporte Escolar Rural Block",
+                location: "Yopal, Casanare",
+                description: '"Niños de veredas remotas deben caminar 3 horas bajo la intemperie para llegar a la escuela porque el convenio de transporte rural caducó y no se renovó."',
+                rightViolation: "Acceso Continuo y Permanencia en el Sistema Educativo",
+                correctTool: "derecho_peticion",
+                pts: 120,
+                icon: "fa-sun",
+                color: "emerald",
+                liberated: false
+            },
+            amazonica: {
+                name: "Región Amazónica",
+                title: "Conflicto N° 5: Fallas Graves en el PAE Escolar",
+                location: "Leticia, Amazonas",
+                description: '"El Programa de Alimentación Escolar (PAE) no está entregando las raciones alimentarias a la comunidad indígena escolar desde hace 4 meses."',
+                rightViolation: "Alimentación Equilibrada + Educación Intradisciplinaria",
+                correctTool: "accion_cumplimiento",
+                pts: 180,
+                icon: "fa-leaf",
+                color: "emerald",
+                liberated: false
+            },
+            insular: {
+                name: "Región Insular",
+                title: "Conflicto N° 6: Preservación Étnica y Bilingüismo",
+                location: "San Andrés Islas",
+                description: '"Se imponen contenidos curriculares estandarizados que omiten la lengua creole y los saberes ancestrales de la comunidad Raizal."',
+                rightViolation: "Diversidad Étnica y Cultural (Art. 7 y 67)",
+                correctTool: "tutela",
+                pts: 150,
+                icon: "fa-fish",
+                color: "blue",
+                liberated: false
+            }
+        };
+
+        // Navigation Tab Switching Function
+        function switchTab(tabName) {
+            document.querySelectorAll('section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('grid');
+            });
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-blue-600', 'to-indigo-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+
+            const targetSec = document.getElementById('section-' + tabName);
+            const targetBtn = document.getElementById('tab-btn-' + tabName);
+
+            if (targetSec && targetBtn) {
+                targetSec.classList.remove('hidden');
+                targetSec.classList.add('grid');
+
+                targetBtn.classList.remove('bg-slate-800', 'text-slate-300');
+                targetBtn.classList.add('bg-gradient-to-r', 'from-blue-600', 'to-indigo-600', 'text-white');
+            }
+        }
+
+        // Select Region in Map / Integrated Inline Navigation
+        function selectRegion(key) {
+            const data = regionCases[key];
+            if (!data) return;
+
+            currentRegionKey = key;
+
+            // Highlight selected button style in list
+            document.querySelectorAll('.region-nav-btn').forEach(btn => {
+                btn.classList.remove('border-amber-500/50', 'bg-amber-500/10');
+                btn.classList.add('border-slate-800', 'bg-slate-900/80');
+            });
+
+            const activeBtn = document.getElementById('region-btn-' + key);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-800', 'bg-slate-900/80');
+                activeBtn.classList.add('border-amber-500/50', 'bg-amber-500/10');
+            }
+
+            // Update main details workspace inline
+            document.getElementById('case-title').innerText = data.title;
+            document.getElementById('case-location').innerText = data.name + " • " + data.location;
+            document.getElementById('case-description').innerText = data.description;
+            document.getElementById('case-violation').innerText = data.rightViolation;
+            document.getElementById('active-region-name').innerText = data.name;
+            document.getElementById('active-pts-value').innerText = "+" + data.pts + " PTS";
+
+            // Update status tag
+            const statusTag = document.getElementById('case-status-tag');
+            if (data.liberated) {
+                statusTag.className = "text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full font-bold";
+                statusTag.innerText = "¡Territorio Resuelto!";
+            } else {
+                statusTag.className = "text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full font-bold";
+                statusTag.innerText = "En Dilema Legal";
+            }
+
+            // Update Icon
+            const iconElem = document.getElementById('case-icon');
+            if (iconElem) {
+                iconElem.className = "fa-solid " + data.icon;
+            }
+
+            // Reset feedback UI box
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        // Apply Legal Tool Mechanic (Inline Feedback)
+        function applyTool(chosenTool) {
+            const data = regionCases[currentRegionKey];
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+            const feedbackAction = document.getElementById('feedback-action');
+
+            feedbackBox.classList.remove('hidden');
+
+            if (chosenTool === data.correctTool) {
+                // Correct tool
+                feedbackTitle.className = "flex items-center space-x-2 font-bold mb-1 text-emerald-400";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check text-lg"></i> <span>¡Herramienta Correcta! Caso Resuelto</span>`;
+                
+                feedbackText.innerText = `¡Excelente elección constitucional! Aplicar esta herramienta permite amparar inmediatamente el derecho en la ${data.name}. Has sumado Capital Cultural.`;
+
+                data.liberated = true;
+
+                // Update Stats
+                capitalCultural += data.pts;
+                document.getElementById('stat-capital').innerText = capitalCultural + " PTS";
+
+                // Update badge status inline
+                const badge = document.getElementById('badge-' + currentRegionKey);
+                if (badge) {
+                    badge.innerText = "Resuelto";
+                    badge.className = "text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold";
+                }
+
+                document.getElementById('case-status-tag').className = "text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full font-bold";
+                document.getElementById('case-status-tag').innerText = "¡Territorio Resuelto!";
+
+                feedbackAction.innerHTML = `<button onclick="nextScenario()" class="bg-emerald-500 text-slate-900 font-bold px-4 py-1.5 rounded-xl text-xs hover:bg-emerald-400 transition">Explorar Siguiente Región</button>`;
+            } else {
+                // Incorrect choice
+                feedbackTitle.className = "flex items-center space-x-2 font-bold mb-1 text-red-400";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-lg"></i> <span>Herramienta Insuficiente</span>`;
+                
+                feedbackText.innerText = `Esta opción no proporciona la vía judicial adecuada o la inmediatez necesaria para este caso en la ${data.name}. Examina de nuevo la vulneración y selecciona la figura precisa.`;
+
+                feedbackAction.innerHTML = `<button onclick="document.getElementById('feedback-box').classList.add('hidden')" class="bg-slate-800 text-slate-300 font-bold px-4 py-1.5 rounded-xl text-xs hover:bg-slate-700 transition">Probar otra herramienta</button>`;
+            }
+        }
+
+        function nextScenario() {
+            document.getElementById('feedback-box').classList.add('hidden');
+            const regionKeys = Object.keys(regionCases);
+            const currentIndex = regionKeys.indexOf(currentRegionKey);
+            const nextIndex = (currentIndex + 1) % regionKeys.length;
+            selectRegion(regionKeys[nextIndex]);
+        }
+
+        // Podcast Player simulation
+        function playPodcast(title, secretCode) {
+            document.getElementById('now-playing-title').innerText = "Reproduciendo: " + title;
+            alert("▶️ Reproduciendo episodio. Escucha con atención para descubrir el código secreto de la comunidad.");
+        }
+
+        // Redeem Podcast Code
+        function redeemPodcastCode() {
+            const input = document.getElementById('podcast-code-input').value.trim().toUpperCase();
+            const skillsDiv = document.getElementById('unlocked-podcast-skills');
+
+            if (input === 'PACIFICO-LIBRE' || input === 'AULA-CARIBE' || input === 'CUMPLIMIENTO-ANDINA') {
+                if (!unlockedCodes.includes(input)) {
+                    unlockedCodes.push(input);
+                    capitalCultural += 200;
+                    document.getElementById('stat-capital').innerText = capitalCultural + " PTS";
+
+                    skillsDiv.innerHTML += `
+                        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs text-amber-300 flex items-center justify-between">
+                            <span><i class="fa-solid fa-key text-amber-400 mr-2"></i> Superpoder: Tutela Preferencial (${input})</span>
+                            <span class="font-bold text-amber-400">+200 PTS</span>
+                        </div>
+                    `;
+                    alert("🎉 ¡Código Válido! Has vinculado la escucha activa del Podcast con el Videojuego. Capital Cultural aumentado.");
+                } else {
+                    alert("⚠️ Este código ya ha sido canjeado previamente.");
+                }
+            } else {
+                alert("❌ Código inválido. Escucha atentamente los episodios del podcast para encontrar la palabra clave.");
+            }
+            document.getElementById('podcast-code-input').value = "";
+        }
+
+        // AR Mural Scanner Simulation
+        function triggerARScan() {
+            const laser = document.getElementById('ar-laser');
+            if (laser) laser.style.animationDuration = '1s';
+            
+            setTimeout(() => {
+                if (laser) laser.style.animationDuration = '2.5s';
+                arScanned = true;
+
+                document.getElementById('ar-badge-status').className = "mt-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 flex items-center space-x-4";
+                document.getElementById('ar-badge-status').innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-slate-900 flex items-center justify-center text-2xl font-bold shadow-lg">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-emerald-400">¡Medalla de Territorio Bogotá Desbloqueada!</div>
+                        <div class="text-[11px] text-slate-300">Has validado la visita al mural urbano de la Plaza de Bolívar.</div>
+                    </div>
+                `;
+
+                capitalCultural += 150;
+                document.getElementById('stat-capital').innerText = capitalCultural + " PTS";
+                alert("🎨 ¡Mural Escaneado con Éxito! Se ha desplegado el Tutorial Práctico y ganaste tu Medalla de Territorio.");
+            }, 1800);
+        }
+
+        // Three.js Background Particle Visualization for Map
+        function init3DBackground() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            const geometry = new THREE.BufferGeometry();
+            const count = 120;
+            const positions = new Float32Array(count * 3);
+
+            for (let i = 0; i < count * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 10;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.08,
+                color: 0xFCD116,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            const points = new THREE.Points(geometry, material);
+            scene.add(points);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                points.rotation.y += 0.0015;
+                points.rotation.x += 0.001;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        window.onload = function() {
+            init3DBackground();
+            selectRegion('pacifica');
+        };
+    </script>
+</body>
+</html>
